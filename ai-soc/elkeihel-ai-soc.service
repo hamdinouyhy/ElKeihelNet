@@ -1,0 +1,13 @@
+[Unit]
+Description=ElKeihelNet AI Detection & Autonomous SOC Engine
+After=network.target docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/elkeihelnet/ai-soc/engine.py
+Restart=always
+RestartSec=3
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+<!-- ElKeihelNet pfSense filterlog decoder (handles BSD syslog without hostname) -->
+<decoder name="elkeihel-pf">
+  <prematch type="pcre2">\d+,\d*,[^,]*,\d+,[^,]+,match,</prematch>
+</decoder>
+
+<decoder name="elkeihel-pf-fields">
+  <parent>elkeihel-pf</parent>
+  <regex type="pcre2">\d+,\d*,[^,]*,(\d+),[^,]+,match,(\w+),(?:in|out),4,[^,]*,[^,]*,\d+,\d+,\d+,[^,]*,\d+,(\w+),\d+,(\d+\.\d+\.\d+\.\d+),(\d+\.\d+\.\d+\.\d+)</regex>
+  <order>id,action,protocol,srcip,dstip</order>
+</decoder>

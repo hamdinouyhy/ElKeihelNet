@@ -1,0 +1,13 @@
+*.log
+*.pcap
+*.pcapng
+*.pem
+*.key
+*.crt
+.env
+ai_alerts.json
+soar_state.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
