@@ -55,7 +55,10 @@ Built by **Hamdinou El Keihel** ([LinkedIn](https://www.linkedin.com/in/hamdinou
   - `AI-DNS-01`: Shannon entropy, query length, and digit-ratio scoring for DGA / DNS tunneling (verified live at **4.242?4.625 bits/char**, Risk **95/100**).
   - `AI-IDS-01`: Suricata alert surge correlation.
   - `AI-FUSION-01`: Multi-sensor threat convergence across Wazuh SIEM + Zeek DNS/Conn (**CRITICAL 100/100**).
-  - Additional behavioral detectors implemented in code: `AI-DNS-02` (NXDOMAIN burst), `AI-BEACON-01` (C2 interval regularity), `AI-RECON-01` (port/host fan-out), `AI-EXFIL-01` (Median/MAD byte anomaly).
+  - `AI-DNS-02`: DGA / NXDOMAIN burst detection across a 120s sliding window (verified live at **5 NXDOMAIN responses**, Risk **72/100**, MITRE `T1568.002`).
+  - `AI-BEACON-01`: Periodic C2 beaconing via Coefficient of Variation on Zeek `conn.log` (verified live at **6 flows, 2.80s mean, CV=0.000, 100.0% confidence**, Risk **84/100**, MITRE `T1071`).
+  - `AI-RECON-01`: Anomalous scan / lateral fan-out across distinct `ip:port` endpoints in 60s (verified live across **8 targets**, Risk **78/100**, MITRE `T1046`).
+  - `AI-EXFIL-01`: Asymmetric outbound exfiltration via Median/MAD robust Z-score (verified live at **250,084B vs 1,079B, 231.8x ratio, Z=1,026,121.1**, Risk **86/100**, MITRE `T1048`).
 - **Closed-Loop Wazuh Integration (`100130?100136`):** AI detections and SOAR actions write back to `ai_alerts.json`, ingested by `wazuh-logcollector` into OpenSearch & Wazuh Discover (`rule.groups: ai_soc`), with loop prevention.
 - **Autonomous SOAR & pfSense Enforcement (`SOAR-ACTION-01`):** High-risk hosts (`>= 90` in `AUTO-CONTAIN` mode) are automatically quarantined (`192.168.50.50` verified live) and served via `/feeds/quarantine_ips.txt` (with RFC 5737 `192.0.2.254` empty-feed fallback) to pfSense's `SOAR_Quarantine` URL Table alias.
 
