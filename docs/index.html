@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElKeihelNet | Zero-Trust SOC, NSM, Wazuh SIEM & Autonomous AI-SOAR</title>
+  <meta name="description" content="End-to-end Zero-Trust segmented enterprise network, Suricata/Zeek NSM, Wazuh SIEM, and pure-Python AI SOC & Autonomous SOAR Engine built by Hamdinou El Keihel." />
+  <style>
+    :root {
+      --bg: #080d14;
+      --surface: #0f1722;
+      --surface-2: #152030;
+      --border: #223247;
+      --text: #e6edf5;
+      --muted: #93a4ba;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #102136 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 13, 20, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.4px; color: var(--text); }
+    .brand span { color: var(--emerald); }
+    .nav-links { display: flex; gap: 20px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .hero { padding: 64px 0 42px; }
+    .status-line {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; color: var(--emerald);
+      border: 1px solid rgba(16,185,129,0.35); background: rgba(16,185,129,0.08);
+      padding: 5px 12px; border-radius: 6px; margin-bottom: 18px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.02em; }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 780px; margin-bottom: 26px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 6px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .btn-primary { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+    .btn:hover { filter: brightness(1.1); text-decoration: none; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin: 28px 0 54px;
+    }
+    .metric {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px;
+    }
+    .metric-val { font-size: 1.65rem; font-weight: 700; color: var(--cyan); }
+    .metric-lbl { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+    section { padding: 36px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .sub { color: var(--muted); margin-bottom: 22px; font-size: 0.97rem; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .filter-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.86rem;
+    }
+    .filter-btn.active { background: var(--surface-2); color: var(--cyan); border-color: var(--cyan); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.91rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .sev { font-weight: 700; font-size: 0.8rem; }
+    .crit { color: var(--red); }
+    .high { color: var(--amber); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 220px; object-fit: cover; border-bottom: 1px solid var(--border); cursor: zoom-in; background: #05080d; }
+    .card-body { padding: 16px; }
+    .card-title { font-weight: 700; margin-bottom: 6px; font-size: 1rem; }
+    .card-text { color: var(--muted); font-size: 0.9rem; }
+    .playbook-card { padding: 18px; }
+    .playbook-card:hover { border-color: var(--cyan); }
+    footer {
+      border-top: 1px solid var(--border); padding: 34px 0; margin-top: 32px;
+      color: var(--muted); font-size: 0.9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 50; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal img { max-width: 96vw; max-height: 90vh; border-radius: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">ELKEIHEL<span>NET</span> // AI-SOC</div>
+      <nav class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#detections">Verified Rules</a>
+        <a href="#evidence">Lab Evidence</a>
+        <a href="#playbooks">IR Playbooks</a>
+        <a href="https://github.com/hamdinouyhy/ElKeihelNet" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <div class="status-line mono"><span class="dot"></span> 7/7 AI DETECTORS &amp; SOAR LIVE-VERIFIED</div>
+      <h1>Zero-Trust Enterprise SOC, NSM &amp; Autonomous SOAR Lab</h1>
+      <p class="lead">
+        Built by <strong>Hamdinou El Keihel</strong> inside GNS3 and VMware Workstation on a 12 GB physical-RAM laptop.
+        Combines 6-VLAN pfSense Zero-Trust segmentation, inline TAP-SPAN mirroring into Suricata &amp; Zeek,
+        Wazuh SIEM correlation, and a pure-Python 3.14 AI SOC &amp; Autonomous SOAR Engine.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/hamdinouyhy/ElKeihelNet" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture Docs</a>
+        <a class="btn" href="https://www.linkedin.com/in/hamdinou-el-keihel-b7955b3b0/" target="_blank" rel="noopener">LinkedIn Profile</a>
+      </div>
+    </section>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val mono">6 VLANs</div>
+        <div class="metric-lbl">MGMT, IT, Employees, Servers, Guest, DMZ isolated via pfSense</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mono">7 / 7 Rules</div>
+        <div class="metric-lbl">Purple-Team verified with real DNS, C2, Recon, Exfil &amp; IDS traffic</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mono">~14–28 MB</div>
+        <div class="metric-lbl">Pure-Python stdlib AI-SOC daemon footprint (no heavy ML libs)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mono">AUTO-CONTAIN</div>
+        <div class="metric-lbl">Closed-loop pfSense SOAR_Quarantine enforcement at Risk &gt;= 90</div>
+      </div>
+    </div>
+
+    <section id="architecture">
+      <h2>Network Segmentation &amp; Sensor Pipeline</h2>
+      <p class="sub">An inline TAP-SPAN mirrors all inter-VLAN and WAN traffic between pfSense (ELKEIHEL-FW1) and the L2 switch into ELKEIHEL-NSM1 (ens35 promiscuous).</p>
+      <div class="grid-2">
+        <div class="card">
+          <img src="https://raw.githubusercontent.com/hamdinouyhy/ElKeihelNet/main/screenshots/gns3-topology.png" alt="ElKeihelNet GNS3 Topology" onclick="openZoom(this.src)" />
+          <div class="card-body">
+            <div class="card-title">GNS3 Enterprise Topology</div>
+            <div class="card-text">6 segmented VLAN zones, inline passive TAP-SPAN, WAN NAT egress, and dedicated MGMT Tier-0 telemetry plane.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>VLAN</th><th>Zone</th><th>Subnet</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">10</td><td><strong>MGMT</strong></td><td class="mono">192.168.10.0/24</td><td>pfSense, NSM/Wazuh/AI-SOC (.20), Admin</td></tr>
+              <tr><td class="mono">20</td><td><strong>IT_DEPT</strong></td><td class="mono">192.168.20.0/24</td><td>IT engineering workstations</td></tr>
+              <tr><td class="mono">30</td><td><strong>EMPLOYEES</strong></td><td class="mono">192.168.30.0/24</td><td>Corporate endpoints</td></tr>
+              <tr><td class="mono">40</td><td><strong>SERVERS</strong></td><td class="mono">192.168.40.0/24</td><td>Protected internal servers (.10)</td></tr>
+              <tr><td class="mono">50</td><td><strong>GUEST</strong></td><td class="mono">192.168.50.0/24</td><td>Untrusted / SOAR test zone (.50)</td></tr>
+              <tr><td class="mono">60</td><td><strong>DMZ</strong></td><td class="mono">192.168.60.0/24</td><td>Exposed services perimeter</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="detections">
+      <h2>Purple-Team Verified Detection Matrix</h2>
+      <p class="sub">Every behavioral detector in <span class="mono">ai-soc/engine.py</span> was tested with live network traffic and verified in <span class="mono">/api/state</span> and <span class="mono">ai_alerts.json</span>.</p>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterRules('all', this)">All Detections (8)</button>
+        <button class="filter-btn" onclick="filterRules('c2', this)">C2 &amp; DNS</button>
+        <button class="filter-btn" onclick="filterRules('exfil', this)">Exfiltration &amp; Recon</button>
+        <button class="filter-btn" onclick="filterRules('soar', this)">Fusion &amp; SOAR</button>
+      </div>
+      <div class="table-wrap">
+        <table id="rulesTable">
+          <thead>
+            <tr><th>Rule ID</th><th>MITRE</th><th>Risk</th><th>Detection Method &amp; Live Lab Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr data-cat="c2"><td class="mono"><strong>AI-DNS-01</strong></td><td class="mono">T1071.004</td><td class="sev crit">95</td><td>Shannon entropy + length + digit ratio on Zeek <span class="mono">dns.log</span> &mdash; verified live at <strong>4.242&ndash;4.625 bits/char</strong>.</td></tr>
+            <tr data-cat="c2"><td class="mono"><strong>AI-DNS-02</strong></td><td class="mono">T1568.002</td><td class="sev high">72</td><td>120s sliding-window DGA / NXDOMAIN burst &mdash; verified live at <strong>5 NXDOMAIN responses</strong>.</td></tr>
+            <tr data-cat="c2"><td class="mono"><strong>AI-BEACON-01</strong></td><td class="mono">T1071</td><td class="sev high">84</td><td>Inter-arrival jitter Coefficient of Variation (CV) &mdash; verified live at <strong>6 flows, 2.80s mean, CV=0.000 (100% confidence)</strong>.</td></tr>
+            <tr data-cat="exfil"><td class="mono"><strong>AI-RECON-01</strong></td><td class="mono">T1046</td><td class="sev high">78</td><td>60s distinct <span class="mono">ip:port</span> fan-out tracker &mdash; verified live across <strong>8 targets</strong> (<span class="mono">192.168.40.10:21</span>).</td></tr>
+            <tr data-cat="exfil"><td class="mono"><strong>AI-EXFIL-01</strong></td><td class="mono">T1048</td><td class="sev crit">86</td><td>Median/MAD robust Z-score upload asymmetry &mdash; verified live at <strong>250,084B vs 1,079B (231.8x ratio, Z=1,026,121.1)</strong>.</td></tr>
+            <tr data-cat="soar"><td class="mono"><strong>AI-IDS-01</strong></td><td class="mono">TA0001+</td><td class="sev high">Surge</td><td>Suricata <span class="mono">eve.json</span> high-rate signature surge correlation integrated into host risk scoring.</td></tr>
+            <tr data-cat="soar"><td class="mono"><strong>AI-FUSION-01</strong></td><td class="mono">Multi-Plane</td><td class="sev crit">75&ndash;100</td><td>Cross-sensor convergence (<span class="mono">zeek-conn + zeek-dns + suricata + wazuh</span>) &mdash; verified live at <strong>Risk 100</strong>.</td></tr>
+            <tr data-cat="soar"><td class="mono"><strong>SOAR-ACTION-01</strong></td><td class="mono">Response</td><td class="sev crit">AUTO</td><td>Quarantines Risk &gt;= 90 hosts (<span class="mono">192.168.50.50</span> verified) via pfSense URL Table, with Tier-0 <span class="mono">PROTECTED_IPS</span> &amp; RFC 5737 empty-feed safeguard.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <h2>Live Telemetry &amp; Enforcement Proof</h2>
+      <p class="sub">Click any screenshot to zoom in.</p>
+      <div class="grid-2">
+        <div class="card">
+          <img src="https://raw.githubusercontent.com/hamdinouyhy/ElKeihelNet/main/screenshots/ai-soc-console.png" alt="AI SOC Console" onclick="openZoom(this.src)" />
+          <div class="card-body">
+            <div class="card-title">AI SOC &amp; Autonomous SOAR Console (:8505)</div>
+            <div class="card-text">Real-time posture, host risk convergence, MITRE narratives, and 1-click analyst quarantine/release controls.</div>
+          </div>
+        </div>
+        <div class="card">
+          <img src="https://raw.githubusercontent.com/hamdinouyhy/ElKeihelNet/main/screenshots/wazuh-discover-ai-soc.png" alt="Wazuh Discover AI SOC Alerts" onclick="openZoom(this.src)" />
+          <div class="card-body">
+            <div class="card-title">Wazuh Discover Closed-Loop Correlation</div>
+            <div class="card-text">AI incidents and SOAR actions ingested via custom decoders/rules (100130&ndash;100136) into OpenSearch Dashboards.</div>
+          </div>
+        </div>
+        <div class="card">
+          <img src="https://raw.githubusercontent.com/hamdinouyhy/ElKeihelNet/main/screenshots/pfsense-soar-table.png" alt="pfSense SOAR Quarantine Table" onclick="openZoom(this.src)" />
+          <div class="card-body">
+            <div class="card-title">pfSense Dynamic SOAR_Quarantine Enforcement</div>
+            <div class="card-text">Compromised guest host automatically blocked by top-priority rule SOAR-00 via live HTTP block feed.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="playbooks">
+      <h2>SOC Incident Response Playbooks</h2>
+      <p class="sub">Standardized Tier-1 / Tier-2 runbooks linking detection logic, Zeek/Suricata triage commands, false-positive checks, and SOAR recovery.</p>
+      <div class="grid-2">
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/01-DNS-Tunneling-And-DGA.md" target="_blank" rel="noopener">
+          <div class="card-title">01 &mdash; DNS Tunneling &amp; DGA Burst</div>
+          <div class="card-text">AI-DNS-01 / AI-DNS-02 &bull; T1071.004 &amp; T1568.002 &bull; Sinkhole &amp; Quarantine</div>
+        </a>
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/02-C2-Beaconing-Detection.md" target="_blank" rel="noopener">
+          <div class="card-title">02 &mdash; Periodic C2 Beaconing</div>
+          <div class="card-text">AI-BEACON-01 &bull; T1071 &bull; Zeek conn.log CV &amp; TLS SNI Triage</div>
+        </a>
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/03-Lateral-Recon-And-Port-Scan.md" target="_blank" rel="noopener">
+          <div class="card-title">03 &mdash; Lateral Recon &amp; Fan-Out</div>
+          <div class="card-text">AI-RECON-01 &bull; T1046 &bull; Inter-VLAN Zero-Trust Audit</div>
+        </a>
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/04-Asymmetric-Data-Exfiltration.md" target="_blank" rel="noopener">
+          <div class="card-title">04 &mdash; Asymmetric Data Exfiltration</div>
+          <div class="card-text">AI-EXFIL-01 &bull; T1048 &bull; Median/MAD Anomaly Containment</div>
+        </a>
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/05-Multi-Sensor-Fusion-And-SOAR-Containment.md" target="_blank" rel="noopener">
+          <div class="card-title">05 &mdash; Threat Fusion &amp; SOAR Recovery</div>
+          <div class="card-text">AI-FUSION-01 / SOAR-ACTION-01 &bull; Safe Release &amp; Tier-0 Protection</div>
+        </a>
+        <a class="card playbook-card" href="https://github.com/hamdinouyhy/ElKeihelNet/blob/main/docs/playbooks/README.md" target="_blank" rel="noopener">
+          <div class="card-title">SOC Runbook Index &amp; SLAs</div>
+          <div class="card-text">Severity matrix, quick Termius commands, and escalation workflow</div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>Built by <strong>Hamdinou El Keihel</strong> &mdash; Nouakchott, Mauritania</div>
+    <div><a href="https://github.com/hamdinouyhy/ElKeihelNet" target="_blank" rel="noopener">GitHub Repository</a> &bull; <a href="https://www.linkedin.com/in/hamdinou-el-keihel-b7955b3b0/" target="_blank" rel="noopener">LinkedIn</a></div>
+  </footer>
+
+  <div class="modal" id="zoomModal" onclick="this.classList.remove('open')">
+    <img id="zoomImg" src="" alt="Enlarged lab evidence" />
+  </div>
+
+  <script>
+    function filterRules(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#rulesTable tbody tr').forEach(row => {
+        row.style.display = (cat === 'all' || row.dataset.cat === cat) ? '' : 'none';
+      });
+    }
+    function openZoom(src) {
+      document.getElementById('zoomImg').src = src;
+      document.getElementById('zoomModal').classList.add('open');
+    }
+  </script>
+</body>
+</html>
