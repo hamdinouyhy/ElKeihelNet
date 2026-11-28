@@ -1,3 +1,5 @@
+[![Validate SOC Detection & Configs](https://github.com/hamdinouyhy/ElKeihelNet/actions/workflows/validate-soc.yml/badge.svg)](https://github.com/hamdinouyhy/ElKeihelNet/actions/workflows/validate-soc.yml)
+
 # ElKeihelNet ? Zero-Trust Enterprise Network, NSM, Wazuh SIEM & Autonomous AI-SOAR Lab
 
 Built by **Hamdinou El Keihel** ([LinkedIn](https://www.linkedin.com/in/hamdinou-el-keihel-b7955b3b0/) | [GitHub](https://github.com/hamdinouyhy))
@@ -99,11 +101,14 @@ This repository contains configuration templates, detection rules, and code buil
 
 ## Screenshots
 
-### 1. AI SOC & Autonomous SOAR Console (Live `AUTO-CONTAIN` Trigger)
+### 1. Network & Security Topology (GNS3)
+![GNS3 Network Topology](screenshots/gns3-topology.png)
+
+### 2. AI SOC & Autonomous SOAR Console (Live `AUTO-CONTAIN` Trigger)
 ![AI SOC and Autonomous SOAR Console](screenshots/ai-soc-console.png)
 
-### 2. Wazuh Discover Closed-Loop AI Telemetry (`rule.groups: ai_soc`)
+### 3. Wazuh Discover Closed-Loop AI Telemetry (`rule.groups: ai_soc`)
 ![Wazuh Discover AI SOC Alerts](screenshots/wazuh-discover-ai-soc.png)
 
-### 3. pfSense Dynamic `SOAR_Quarantine` Table Enforcement
+### 4. pfSense Dynamic `SOAR_Quarantine` Table Enforcement
 ![pfSense SOAR Quarantine Table](screenshots/pfsense-soar-table.png)
