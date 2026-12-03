@@ -50,3 +50,5 @@ jobs:
         run: |
           pip install --quiet pyyaml
           python3 -c "import yaml; yaml.safe_load(open('wazuh/docker-compose.yml', encoding='utf-8')); print('YAML OK')"
+      - name: Run Python AI-SOC unit tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
